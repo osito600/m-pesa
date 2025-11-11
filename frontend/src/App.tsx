@@ -1,37 +1,48 @@
-import { BrowserRouter as Router, Routes, Route, Link, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import './App.css';
+
+// Pages and Components
 import Register from './pages/Register';
 import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
+import ProtectedRoute from './components/ProtectedRoute';
 
-function App() {
-  const token = localStorage.getItem('authToken');
+// A component to handle the root URL logic
+const Root = () => {
+  const { token, isLoading } = useAuth();
 
-  const handleLogout = () => {
-    localStorage.removeItem('authToken');
-    window.location.reload();
-  };
-
-  if (token) {
-    return (
-      <div className="register-container">
-        <div className="register-form">
-          <h2>Welcome!</h2>
-          <p>You are logged in.</p>
-          <button onClick={handleLogout}>Logout</button>
-        </div>
-      </div>
-    );
+  if (isLoading) {
+    return <div>Loading...</div>;
   }
 
+  // If there's a token, go to the dashboard. Otherwise, go to login.
+  return token ? <Navigate to="/dashboard" /> : <Navigate to="/login" />;
+};
+
+function App() {
   return (
-    <Router>
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        {/* Default to login page */}
-        <Route path="*" element={<Navigate to="/login" />} />
-      </Routes>
-    </Router>
+    <AuthProvider>
+      <Router>
+        <Routes>
+          {/* Root path redirects based on auth status */}
+          <Route path="/" element={<Root />} />
+
+          {/* Public routes */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+
+          {/* Protected routes */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            {/* Add other protected routes here */}
+          </Route>
+
+          {/* Fallback route */}
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+      </Router>
+    </AuthProvider>
   );
 }
 

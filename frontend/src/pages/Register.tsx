@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const Register = () => {
   const [fullName, setFullName] = useState('');
@@ -8,12 +8,11 @@ const Register = () => {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [role, setRole] = useState('INVESTOR');
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const navigate = useNavigate();
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError('');
-    setSuccess('');
 
     try {
       const response = await fetch('/api/auth/register', {
@@ -33,17 +32,11 @@ const Register = () => {
       const data = await response.json();
 
       if (!response.ok) {
-        // If response is not 2xx, throw an error
         throw new Error(data.message || 'Something went wrong');
       }
 
-      setSuccess('Registration successful! You can now log in.');
-      // Optionally, clear the form
-      setFullName('');
-      setEmail('');
-      setPassword('');
-      setPhoneNumber('');
-      setRole('INVESTOR');
+      // Redirect to login page with a success message
+      navigate('/login', { state: { message: 'Registration successful! You can now log in.' } });
 
     } catch (err: any) {
       setError(err.message);
@@ -55,7 +48,6 @@ const Register = () => {
       <form onSubmit={handleSubmit} className="register-form">
         <h2>Create an Account</h2>
         {error && <p className="error-message">{error}</p>}
-        {success && <p className="success-message">{success}</p>}
         
         <div className="form-group">
           <label htmlFor="fullName">Full Name</label>
